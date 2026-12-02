@@ -49,7 +49,18 @@ if (clk'event and clk = '1') then
 		when increment_pc =>
 			current_state <= load_mar;
 		when load_mar =>
-		--INSERT CODE HERE
+			current_state <= read_mem;
+		
+		when read_mem =>
+			current_state <= load_mdri;
+
+		when load_mdri =>
+			current_state <= load_ir;
+
+		when load_ir =>
+			current_state <= decode;
+
+
 			
 			
 			
@@ -57,7 +68,16 @@ if (clk'event and clk = '1') then
 		--Decode Opcode to determine Instruction
 		--Assign current state based on the opCode
 		when decode =>
-		--INSERT CODE HERE
+			
+			if OpCode = "000" then
+				current_state <= ldaa_load_mar;
+			elsif OpCode = "001" then
+				current_state <= adaa_load_mar;
+			elsif OpCode = "010" then
+				current_state <= staa_load_mdro;
+			else
+				current_state <= increment_pc;
+			end if;
 		
 		
 		--Instructions, need to determine the next state to implement each instruction
@@ -66,16 +86,31 @@ if (clk'event and clk = '1') then
 		---Load instruction
 		when ldaa_load_mar =>
 			current_state <= ldaa_read_mem;
-			--INSERT CODE HERE
+		when ldaa_read_mem =>
+			current_state <= ldaa_load_mdri;
+
+		when ldaa_load_mdri =>
+			current_state <= ldaa_load_a;
+		when ldaa_load_a =>
+			current_state <= increment_pc;
 			
 		--Add Instruction
 		when adaa_load_mar =>
 			current_state <= adaa_read_mem;
-			--INSERT CODE HERE
+		when adaa_read_mem =>
+			current_state <= adaa_load_mdri;
+
+		when adaa_load_mdri =>
+			current_state <= adaa_store_load_a;
+		when adaa_store_load_a =>
+		    current_state <= increment_pc;
 			
 		--Store Instruction
 		when staa_load_mdro =>
-			--INSERT CODE HERE
+			current_state <= staa_write_mem;
+
+		when staa_write_mem =>
+			current_state <= increment_pc;
 				
 	end case;
 end if;
@@ -105,63 +140,73 @@ begin
 			ToAluOp <= "000";		
 		--Loads MAR with address from program counter
 		when load_mar =>
-		--INSERT CODE HERE
+			ToMarLoad <= '1';
 		
 		--Reads Address located in MAR
 		when read_mem =>
-		--INSERT CODE HERE
+			null;
 		
 		--Load Memory Data Register Input
 		when load_mdri =>
-		--INSERT CODE HERE
+			ToMdriLoad <= '1';
 			
 		--Loads the Instruction Register with instruction fetched from Memory
 		when load_ir =>
-		--INSERT CODE HERE
+			ToIrLoad <= '1';
 		
 		--Decodes The current instruction (everything should be off for this)
 		when decode =>
-		--INSERT CODE HERE
+			null;
 		
 		--Loads the MAR with address stored in IR
 		when ldaa_load_mar =>
-		--INSERT CODE HERE
+			ToMarMux <= '1';
+			ToMarLoad <= '1';
+			ToAluOp <= "101";
 		
 		--Reads Data in memory retrieved from Address in MAR
 		when ldaa_read_mem =>
-		--INSERT CODE HERE
+			ToAluOp <= "101";
 		
 		--Loads the Memory data Register Input with data read from memory
 		when ldaa_load_mdri =>
-		--INSERT CODE HERE
+			ToMdriLoad <= '1';
+			ToAluOp <= "101";
 		
 		--Loads the accumulator with data held in MDRI
 		when ldaa_load_a =>
-		--INSERT CODE HERE
+			ToALoad <= '1';
+			ToAluOp <= "101";
 		
 		--Loads the MAR with address held in IR
 		when adaa_load_mar =>
-		--INSERT CODE HERE
+			ToMarMux <= '1';
+			ToMarLoad <= '1';
 		
 		--Reads Memory based on address in MAR
 		when adaa_read_mem =>
-		--INSERT CODE HERE
+			null;
 		
 		--Loads MDRI with data just read from memory
 		when adaa_load_mdri =>
-		--INSERT CODE HERE
+			ToMdriLoad <= '1';
 		
 		--Loads accumulator with data in MDRI
 		when adaa_store_load_a =>
-		--INSERT CODE HERE
+			ToALoad <= '1';
+			ToAluOp <= "000";
 		
 		--Loads MDRO with data to be written to memory (this data comes from the accumulator)
 		when staa_load_mdro =>
-		--INSERT CODE HERE
+			ToMarMux <= '1';
+			ToMarLoad <= '1';
+			ToMdroLoad <= '1';
+			ToAluOp <= "100";
 		
 		--Writes to memory the data stored in MDRO
 		when staa_write_mem =>
-		--INSERT CODE HERE
+			ToRamWriteEnable <= '1';
+			ToAluOp <= "100";
 		
 	end case;
 end process;
