@@ -35,7 +35,7 @@ type cu_state_type is (load_mar, read_mem, load_mdri, load_ir, decode,
 						increment_pc);
 
 --Signal to hold current state						
-signal current_state : cu_state_type;
+signal current_state : cu_state_type := load_mar;
 
 begin
 --Defines the transitions in our state machine
@@ -123,7 +123,13 @@ process(current_state)
 begin
 
 	ToALoad <= '0';
+	ToMarLoad <= '0';
+	ToIrLoad <= '0';
+	ToMdriLoad <= '0';
 	ToMdroLoad <= '0';
+	ToPcIncrement <= '0';
+	ToMarMux <= '0';
+	ToRamWriteEnable <= '0';
 	ToAluOp <= "000";
 
 	case current_state is

@@ -6,7 +6,8 @@ use ieee.std_logic_unsigned.all;
 --Increments the program counter by 1 if there is a positive edge clock and increment =1
 entity ProgramCounter is
 port (
-	output : out std_logic_vector(7 downto 0);
+	output : out std_logic_vector(7 downto 0)
+					:= "00000000";
 	clk : in std_logic;
 	increment : in std_logic
 );
